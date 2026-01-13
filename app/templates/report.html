@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>sys-scan report {{ row['id'] }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 20px; }
+    a { color: #0b57d0; text-decoration: none; }
+    .muted { color: #666; }
+    .card { border: 1px solid #eee; border-radius: 12px; padding: 14px; background: #fff; margin-top: 12px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+
+    .barwrap { border:1px solid #ddd; border-radius: 999px; overflow:hidden; height: 14px; background:#fafafa; }
+    .bar { height: 100%; width: var(--pct); background: var(--col); }
+
+    .k { font-weight: 700; width: 160px; }
+    .row { display:flex; gap: 10px; align-items:center; margin: 8px 0; }
+    code, pre { background: #0b0b0b; color: #e7e7e7; padding: 12px; border-radius: 10px; display:block; overflow:auto; }
+
+    .chip { display:inline-block; padding:4px 10px; border-radius:999px; border:1px solid #ddd; margin-right:6px; font-size: 12px; }
+    .good { border-color:#b7e3c2; background:#f3fff6; }
+    .warn { border-color:#ffe0a6; background:#fffaf0; }
+    .bad  { border-color:#ffb3b3; background:#fff5f5; }
+
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #eee; padding: 8px; text-align:left; font-size: 14px; }
+    th { background: #fafafa; }
+  </style>
+</head>
+<body>
+  <a href="/">← back</a>
+  <h1>Report #{{ row['id'] }}</h1>
+
+  <div class="muted">
+    Received: {{ row['received_at'] }} |
+    Client IP: {{ row['client_ip'] }} |
+    Module: {{ row['module'] }} |
+    Created: {{ row['created_at'] }}
+  </div>
+
+  {% if pretty %}
+  <div class="card">
+    <div class="muted">Device</div>
+    <div style="margin-top:6px;">
+      <span class="chip">{{ pretty.device_name }}</span>
+      {% if pretty.device_id %}<span class="chip">device_id: {{ pretty.device_id }}</span>{% endif %}
+      {% if pretty.username %}<span class="chip">user: {{ pretty.username }}</span>{% endif %}
+      {% if pretty.os %}<span class="chip">{{ pretty.os }}</span>{% endif %}
+      {% if pretty.device_url %}
+        <span class="chip"><a href="{{ pretty.device_url }}">open device page</a></span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div style="font-weight:700;">CPU</div>
+      <div class="row">
+        <div class="k">Usage</div>
+        <div style="flex:1;">
+          <div class="barwrap"><div class="bar" style="--pct: {{ pretty.cpu_pct }}%; --col: {{ pretty.cpu_col }};"></div></div>
+        </div>
+        <div style="min-width:70px; text-align:right;">{{ pretty.cpu_pct }}%</div>
+      </div>
+      <div class="muted">{{ pretty.cpu_note }}</div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;">Memory</div>
+      <div class="row">
+        <div class="k">Used</div>
+        <div style="flex:1;">
+          <div class="barwrap"><div class="bar" style="--pct: {{ pretty.ram_pct }}%; --col: {{ pretty.ram_col }};"></div></div>
+        </div>
+        <div style="min-width:150px; text-align:right;">{{ pretty.ram_used_h }} / {{ pretty.ram_total_h }}</div>
+      </div>
+      <div class="muted">{{ pretty.ram_note }}</div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;">Disk</div>
+      <div class="row">
+        <div class="k">Used</div>
+        <div style="flex:1;">
+          <div class="barwrap"><div class="bar" style="--pct: {{ pretty.disk_pct }}%; --col: {{ pretty.disk_col }};"></div></div>
+        </div>
+        <div style="min-width:170px; text-align:right;">{{ pretty.disk_used_h }} / {{ pretty.disk_total_h }}</div>
+      </div>
+      <div class="muted">{{ pretty.disk_note }}</div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;">Uptime</div>
+      <div class="row">
+        <div class="k">Uptime</div>
+        <div>{{ pretty.uptime_h }}</div>
+      </div>
+      <div class="muted">{{ pretty.uptime_note }}</div>
+    </div>
+  </div>
+
+  {% if diff %}
+  <div class="card">
+    <div style="font-weight:700;">Change detection (vs previous system_info)</div>
+    <div class="muted">Only meaningful deltas are shown.</div>
+
+    {% if diff.alerts %}
+      <div style="margin-top:10px;">
+        {% for a in diff.alerts %}
+          <span class="chip {{ a.level }}">{{ a.text }}</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <table style="margin-top:10px;">
+      <tr>
+        <th>Metric</th>
+        <th>Previous</th>
+        <th>Now</th>
+        <th>Delta</th>
+      </tr>
+      {% for r in diff.rows %}
+      <tr>
+        <td>{{ r.metric }}</td>
+        <td>{{ r.prev }}</td>
+        <td>{{ r.now }}</td>
+        <td>{{ r.delta }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="card">
+    <div style="font-weight:700;">Payload</div>
+    <pre>{{ row['payload_json'] }}</pre>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <div style="font-weight:700;">Raw JSON</div>
+    <pre>{{ row['payload_json'] }}</pre>
+  </div>
+</body>
+</html>

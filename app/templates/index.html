@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>sys-scan dashboard</title>
+  <meta http-equiv="refresh" content="10">
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 20px; }
+    a { color: #0b57d0; text-decoration: none; }
+    table { border-collapse: collapse; width: 100%; margin-top: 14px; }
+    th, td { border-bottom: 1px solid #eee; padding: 10px; text-align:left; font-size: 14px; }
+    th { background: #fafafa; }
+    .muted { color: #666; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+    .card { border: 1px solid #eee; border-radius: 12px; padding: 14px; background: #fff; }
+    .title { font-weight: 700; }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; border:1px solid #ddd; font-size:12px; }
+  </style>
+</head>
+<body>
+  <h1>sys-scan dashboard</h1>
+  <div class="muted">
+    Latest reports received on the LAN |
+    Last refreshed: <span id="ts"></span> |
+    Auto-refresh: 10s
+  </div>
+
+  <script>
+    document.getElementById("ts").textContent = new Date().toLocaleString();
+  </script>
+
+  <div class="grid">
+    <div class="card">
+      <div class="title">Devices (last seen)</div>
+      <table>
+        <tr>
+          <th>Device</th>
+          <th>Last Seen</th>
+          <th>Reports</th>
+          <th>Open</th>
+        </tr>
+        {% for d in devices %}
+        <tr>
+          <td>{{ d['display_name'] }}</td>
+          <td>{{ d['last_seen'] }}</td>
+          <td><span class="pill">{{ d['report_count'] }}</span></td>
+          <td><a href="/device/{{ d['device_key'] }}">view</a></td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="title">Latest reports</div>
+      <table>
+        <tr>
+          <th>ID</th>
+          <th>Received</th>
+          <th>Device</th>
+          <th>Module</th>
+          <th>Created</th>
+          <th>Open</th>
+        </tr>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r['id'] }}</td>
+          <td>{{ r['received_at'] }}</td>
+          <td>{% if r['hostname'] %}{{ r['hostname'] }}{% else %}{{ r['client_ip'] }}{% endif %}</td>
+          <td>{{ r['module'] }}</td>
+          <td>{{ r['created_at'] }}</td>
+          <td><a href="/report/{{ r['id'] }}">view</a></td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</body>
+</html>
